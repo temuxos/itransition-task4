@@ -1,33 +1,26 @@
+using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text;
-using Microsoft.Extensions.Caching.Memory;
 
 namespace Task4.Game;
 
-// Keeps an unfinished game only until the player moves, so the computer
-// cannot change its choice after the HMAC was shown.
-public sealed class GameStore(IMemoryCache cache)
+public class GameStore
 {
-    private static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(30);
+    private readonly ConcurrentDictionary<Guid, GameSession> games = new();
 
-    public (Guid Id, GameSession Session) Start(string[] moves)
+    public Guid Start(string[] moves, out string hmac)
     {
         var key = RandomNumberGenerator.GetBytes(32);
         var computerMove = RandomNumberGenerator.GetInt32(moves.Length);
-        var hmac = Convert.ToHexString(HMACSHA256.HashData(key, Encoding.UTF8.GetBytes(moves[computerMove])));
-        var session = new GameSession(moves, computerMove, key, hmac);
+        hmac = Convert.ToHexString(HMACSHA256.HashData(key, Encoding.UTF8.GetBytes(moves[computerMove])));
         var id = Guid.NewGuid();
-        cache.Set(id, session, Lifetime);
-        return (id, session);
+        games[id] = new GameSession(moves, computerMove, key, hmac);
+        return id;
     }
 
     public GameSession? Finish(Guid id)
     {
-        if (!cache.TryGetValue(id, out GameSession? session))
-        {
-            return null;
-        }
-        cache.Remove(id);
+        games.TryRemove(id, out var session);
         return session;
     }
 }
