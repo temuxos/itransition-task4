@@ -29,10 +29,8 @@ body {
     color: #fff;
     font-weight: 600;
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.4rem;
     transition: transform 0.1s, border-color 0.1s;
 }
 
@@ -41,10 +39,6 @@ body {
     border-color: #ffc107;
 }
 
-.move-card .bi {
-    font-size: 1.8rem;
-    color: #ffc107;
-}
 
 .duel-move {
     font-size: 1.4rem;
