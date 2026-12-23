@@ -2,6 +2,7 @@ import { faker } from "https://cdn.jsdelivr.net/npm/@faker-js/faker@9.3.0/+esm";
 
 // Every move beats the moves after it: Rock beats Scissors, Scissors beats Paper, Paper beats Rock.
 let moves = ["Rock", "Scissors", "Paper"];
+const icons = { Rock: "✊", Scissors: "✌️", Paper: "✋" };
 let gameId = null;
 let draft = [];
 
@@ -29,13 +30,14 @@ function showMoves(disabled) {
     $("moves").innerHTML = "";
     moves.forEach((name, index) => {
         const button = document.createElement("button");
-        button.className = "move-card btn";
-        button.textContent = name;
+        const icon = document.createElement("span");
+        icon.textContent = icons[name] ?? "⭐";
+        button.className = "move";
+        button.append(icon, name);
         button.disabled = disabled;
         button.onclick = () => play(index);
         $("moves").append(button);
     });
-    $("moveCount").textContent = `${moves.length} moves`;
 }
 
 async function newGame() {
@@ -59,8 +61,8 @@ async function play(index) {
         const data = await post(`/api/games/${gameId}/move`, { move: index });
         $("playerMove").textContent = data.playerMove;
         $("computerMove").textContent = data.computerMove;
-        $("outcome").className = `outcome text-center mb-3 ${data.outcome}`;
-        $("outcome").textContent = { win: "You win!", lose: "You lose", draw: "Draw" }[data.outcome];
+        $("outcome").className = `outcome ${data.outcome}`;
+        $("outcome").textContent = { win: "You win!", lose: "You lose!", draw: "Draw!" }[data.outcome];
         $("key").textContent = data.key;
         $("result").classList.remove("d-none");
     } catch (error) {
@@ -75,8 +77,8 @@ async function verify() {
     const signature = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode($("computerMove").textContent));
     const hmac = [...new Uint8Array(signature)].map(byte => byte.toString(16).padStart(2, "0")).join("").toUpperCase();
     const ok = hmac === $("hmac").textContent;
-    $("verifyResult").className = `mt-3 alert ${ok ? "alert-success" : "alert-danger"}`;
-    $("verifyResult").textContent = ok ? "HMAC matches: the computer did not change its move." : "HMAC does not match!";
+    $("verifyResult").className = ok ? "text-success" : "text-danger";
+    $("verifyResult").textContent = ok ? "HMAC is correct, the computer did not cheat." : "HMAC is wrong!";
 }
 
 function randomName() {
@@ -93,9 +95,9 @@ function showDraft() {
     draft.forEach((name, index) => {
         const item = document.createElement("li");
         item.className = "list-group-item d-flex align-items-center gap-2";
-        item.innerHTML = `<i class="bi bi-grip-vertical drag-handle" title="Drag to reorder"></i>
+        item.innerHTML = `<span class="drag-handle" title="Drag">☰</span>
             <input class="form-control form-control-sm">
-            <button class="btn btn-sm btn-outline-danger" title="Remove move"><i class="bi bi-trash"></i></button>`;
+            <button class="btn btn-sm btn-danger">Delete</button>`;
         const input = item.querySelector("input");
         input.value = name;
         input.oninput = () => {
@@ -150,10 +152,13 @@ Sortable.create($("moveList"), {
 });
 
 function addMessage(text, author) {
-    const message = document.createElement("div");
-    message.className = `chat-message ${author}`;
+    const message = document.createElement("span");
     message.textContent = text;
-    $("chat").append(message);
+    const name = document.createElement("b");
+    name.textContent = `${author}: `;
+    const line = document.createElement("p");
+    line.append(name, message);
+    $("chat").append(line);
     $("chat").scrollTop = $("chat").scrollHeight;
     return message;
 }
@@ -164,10 +169,10 @@ $("chatForm").onsubmit = async event => {
     if (!question) {
         return;
     }
-    addMessage(question, "player");
+    addMessage(question, "You");
     $("question").value = "";
     $("askButton").disabled = true;
-    const reply = addMessage("…", "assistant");
+    const reply = addMessage("...", "Bot");
     try {
         reply.textContent = (await post("/api/assistant", { moves, question })).answer;
     } catch (error) {

@@ -1,97 +1,81 @@
 body {
-    min-height: 100vh;
-    background: radial-gradient(circle at 50% 0%, #2b2f4a 0%, #121420 60%);
+    background: #5bb5e8;
 }
 
-.arena {
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 1rem;
+.game {
+    max-width: 640px;
+    margin: 0 auto;
 }
 
-.hmac-box {
-    background: rgba(0, 0, 0, 0.35);
-    border-radius: 0.5rem;
-    padding: 0.75rem;
+.board {
+    background: #fff;
+    border-radius: 12px;
 }
 
 .moves {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-    gap: 0.75rem;
-}
-
-.move-card {
-    min-height: 110px;
-    border: 2px solid rgba(255, 193, 7, 0.4);
-    border-radius: 0.75rem;
-    background: linear-gradient(160deg, #343a5c, #1d2033);
-    color: #fff;
-    font-weight: 600;
     display: flex;
-    align-items: center;
+    flex-wrap: wrap;
     justify-content: center;
-    transition: transform 0.1s, border-color 0.1s;
+    gap: 12px;
 }
 
-.move-card:hover:not(:disabled) {
-    transform: translateY(-3px);
-    border-color: #ffc107;
-}
-
-
-.duel-move {
-    font-size: 1.4rem;
-    font-weight: 700;
+.move {
+    width: 130px;
+    min-height: 120px;
+    border: none;
+    border-bottom: 6px solid #d99a00;
+    border-radius: 12px;
+    background: #ffc629;
+    color: #000;
+    font-weight: bold;
     overflow-wrap: anywhere;
 }
 
+.move:hover:enabled {
+    background: #ffd65c;
+}
+
+.move:disabled {
+    opacity: 0.6;
+}
+
+.move span {
+    display: block;
+    font-size: 44px;
+}
+
 .outcome {
-    font-size: 2rem;
-    font-weight: 800;
+    font-size: 40px;
+    font-weight: bold;
 }
 
-.outcome.win {
-    color: #20c997;
+.win {
+    color: #198754;
 }
 
-.outcome.lose {
-    color: #ff6b6b;
+.lose {
+    color: #dc3545;
 }
 
-.outcome.draw {
-    color: #adb5bd;
+.draw {
+    color: #6c757d;
+}
+
+code {
+    overflow-wrap: anywhere;
 }
 
 .drag-handle {
     cursor: grab;
+    font-size: 20px;
 }
 
 .chat {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    max-height: 260px;
+    max-height: 220px;
     overflow-y: auto;
 }
 
-.chat-message {
-    max-width: 85%;
-    padding: 0.5rem 0.75rem;
-    border-radius: 0.75rem;
-    background: rgba(0, 0, 0, 0.35);
-    align-self: flex-start;
+.chat p {
+    margin-bottom: 8px;
     overflow-wrap: anywhere;
-    white-space: pre-wrap;
-}
-
-.chat-message.player {
-    align-self: flex-end;
-    background: #343a5c;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .move-card {
-        transition: none;
-    }
 }
