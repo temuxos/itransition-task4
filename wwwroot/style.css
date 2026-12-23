@@ -67,6 +67,29 @@ body {
     cursor: grab;
 }
 
+.chat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-height: 260px;
+    overflow-y: auto;
+}
+
+.chat-message {
+    max-width: 85%;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.75rem;
+    background: rgba(0, 0, 0, 0.35);
+    align-self: flex-start;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.chat-message.player {
+    align-self: flex-end;
+    background: #343a5c;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .move-card {
         transition: none;

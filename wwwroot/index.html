@@ -53,6 +53,15 @@
             </div>
             <div id="verifyResult" class="mt-3 d-none"></div>
         </section>
+        <section class="arena p-3 p-md-4 mt-4">
+            <h2 class="h5 mb-3"><i class="bi bi-robot me-2"></i>Ask the assistant</h2>
+            <div id="chat" class="chat mb-3" aria-live="polite"></div>
+            <form id="chatForm" class="input-group">
+                <input id="question" class="form-control" maxlength="300" required autocomplete="off"
+                       aria-label="Question" placeholder="Does Paper beat Rock?">
+                <button id="askButton" class="btn btn-warning"><i class="bi bi-send me-1"></i>Ask</button>
+            </form>
+        </section>
     </main>
     <div class="modal fade" id="settingsModal" tabindex="-1" aria-labelledby="settingsTitle" aria-hidden="true">
         <div class="modal-dialog modal-dialog-scrollable">

@@ -149,6 +149,34 @@ Sortable.create($("moveList"), {
     }
 });
 
+function addMessage(text, author) {
+    const message = document.createElement("div");
+    message.className = `chat-message ${author}`;
+    message.textContent = text;
+    $("chat").append(message);
+    $("chat").scrollTop = $("chat").scrollHeight;
+    return message;
+}
+
+$("chatForm").onsubmit = async event => {
+    event.preventDefault();
+    const question = $("question").value.trim();
+    if (!question) {
+        return;
+    }
+    addMessage(question, "player");
+    $("question").value = "";
+    $("askButton").disabled = true;
+    const reply = addMessage("…", "assistant");
+    try {
+        reply.textContent = (await post("/api/assistant", { moves, question })).answer;
+    } catch (error) {
+        reply.textContent = error.message;
+    }
+    $("chat").scrollTop = $("chat").scrollHeight;
+    $("askButton").disabled = false;
+};
+
 $("verifyButton").onclick = verify;
 $("againButton").onclick = newGame;
 

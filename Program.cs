@@ -2,6 +2,7 @@ using Task4.Game;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton<GameStore>();
+builder.Services.AddHttpClient<Assistant>(client => client.Timeout = TimeSpan.FromSeconds(30));
 var app = builder.Build();
 
 var port = Environment.GetEnvironmentVariable("PORT");
@@ -43,6 +44,28 @@ app.MapPost("/api/games/{id:guid}/move", (Guid id, MoveRequest request, GameStor
         outcome = outcome.ToString().ToLower(),
         key = Convert.ToHexString(game.Key)
     });
+});
+
+app.MapPost("/api/assistant", async (AssistantRequest request, Assistant assistant, ILogger<Assistant> logger) =>
+{
+    var error = GameRules.Validate(request.Moves);
+    if (error is not null)
+    {
+        return Results.BadRequest(new { error });
+    }
+    if (string.IsNullOrWhiteSpace(request.Question) || request.Question.Length > Assistant.MaxQuestionLength)
+    {
+        return Results.BadRequest(new { error = $"Ask a question of up to {Assistant.MaxQuestionLength} characters." });
+    }
+    try
+    {
+        return Results.Ok(new { answer = await assistant.Ask(request.Moves!, request.Question) });
+    }
+    catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
+    {
+        logger.LogError(exception, "The AI service request failed");
+        return Results.Json(new { error = "The assistant is unavailable. Try again later." }, statusCode: 503);
+    }
 });
 
 app.Run();
